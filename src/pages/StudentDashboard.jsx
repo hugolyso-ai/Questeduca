@@ -714,7 +714,7 @@ const StudentDashboard = () => {
               <X size={22} />
             </button>
             <ProfileSettingsPanel studentProfile={studentProfile} onRefresh={fetchGameData} />
-            <AccessibilityPanel />
+            <AccessibilityPanel embedded />
             <button onClick={() => setShowSettings(false)} className="w-full mt-4 py-3 bg-slate-200 rounded-xl font-semibold">Fechar</button>
           </div>
         </div>

@@ -29,6 +29,10 @@ const AccessibilityPanel = ({ isOpen = true, onClose, embedded = false }) => {
 
   if (!isOpen) return null;
 
+  // Sem função de fecho o painel nunca pode abrir como sobreposição,
+  // caso contrário bloquearia o resto do ecrã sem forma de sair.
+  const asOverlay = !embedded && typeof onClose === 'function';
+
   const colorblindOptions = [
     { value: 'none', label: 'Desativado', description: 'Cores normais' },
     { value: 'protanopia', label: 'Protanopia', description: 'Dificuldade com vermelho' },
@@ -55,7 +59,7 @@ const AccessibilityPanel = ({ isOpen = true, onClose, embedded = false }) => {
             Personaliza a tua experiência de jogo
           </p>
         </div>
-        {!embedded && onClose && (
+        {asOverlay && (
           <button
             onClick={onClose}
             className="p-2 hover:bg-white/20 rounded-full transition"
@@ -325,7 +329,7 @@ const AccessibilityPanel = ({ isOpen = true, onClose, embedded = false }) => {
         </div>
   );
 
-  if (embedded) {
+  if (!asOverlay) {
     return (
       <div className={`w-full rounded-3xl shadow-xl overflow-hidden ${settings.darkMode ? 'bg-slate-800' : 'bg-white'}`}>
         {header}
