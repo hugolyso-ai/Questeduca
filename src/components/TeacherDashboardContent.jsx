@@ -3,6 +3,7 @@ import { GraduationCap, UserPlus, BookPlus, Trash2, Users, BookOpen, FileText, S
 import AccessibilityPanel from './AccessibilityPanel';
 import TeacherTestsPanel from './tests/TeacherTestsPanel';
 import TeacherAutoQuiz from './tests/TeacherAutoQuiz';
+import TeacherProfilePanel from './TeacherProfilePanel';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'sonner';
@@ -287,6 +288,7 @@ const TeacherDashboardContent = () => {
           { id: 'library', label: 'Biblioteca', icon: BookOpen },
           { id: 'events', label: 'Testes e Aulas', icon: CalendarPlus },
           { id: 'accessibility', label: 'Acessibilidade', icon: Eye },
+          { id: 'profile', label: 'Meu Perfil', icon: GraduationCap },
         ].map(t => (
           <button
             key={t.id}
@@ -483,6 +485,10 @@ const TeacherDashboardContent = () => {
 
       {tab === 'accessibility' && (
         <AccessibilityPanel embedded />
+      )}
+
+      {tab === 'profile' && (
+        <TeacherProfilePanel />
       )}
 
       {tab === 'library' && (
