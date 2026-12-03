@@ -62,9 +62,7 @@ export const AuthProvider = ({ children }) => {
               return
             }
             setUser(session.user)
-            const isGoogleUser = session.user.identities?.some(identity => identity.provider === 'google')
-            let prof = isGoogleUser ? await ensureGoogleProfile(session.user) : null
-            if (!prof) prof = await fetchProfile(session.user.id)
+            const prof = await fetchProfile(session.user.id)
             setProfile(prof)
 
             if (prof?.role === 'pending_role') {
@@ -157,46 +155,6 @@ export const AuthProvider = ({ children }) => {
     return data
   }
 
-  const loginWithGoogle = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/`,
-      },
-    })
-    if (error) throw error
-  }
-
-  const ensureGoogleProfile = async (authUser) => {
-    // Cria o perfil se ainda não existir (utilizador novo OU existente a entrar pela 1ª vez via Google)
-    const { data: existing } = await supabase
-      .from('user_profiles')
-      .select('*')
-      .eq('id', authUser.id)
-      .maybeSingle()
-    if (existing) return existing
-    const name = authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'Utilizador'
-
-    // Verifica se o email Google já está autorizado por um pai (aluno)
-    try {
-      await supabase.rpc('is_authorized_student_email')
-    } catch { /* função em falta → segue para escolha de papel */ }
-
-    const { data: created, error } = await supabase
-      .from('user_profiles')
-      .insert({
-        id: authUser.id,
-        email: authUser.email,
-        name,
-        role: 'pending_role',
-        picture: authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || null,
-      })
-      .select()
-      .single()
-    if (error) return null
-    return created
-  }
-
   const logout = async () => {
     await supabase.auth.signOut()
     setUser(null)
@@ -219,7 +177,7 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, profile, loading, login, register, logout, checkAuth, changePassword, fetchProfile, setProfile, loginWithGoogle, ensureGoogleProfile }}
+      value={{ user, profile, loading, login, register, logout, checkAuth, changePassword, fetchProfile, setProfile }}
     >
       {children}
     </AuthContext.Provider>

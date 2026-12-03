@@ -68,7 +68,6 @@ const PrivacyPolicy = () => (
           <ul className="list-disc pl-6 space-y-1">
             <li><strong>Supabase</strong> (Supabase Inc., com infraestrutura em data centers da Amazon Web Services na União Europeia) — alojamento da base de dados, autenticação e funções de servidor.</li>
             <li><strong>Vercel Inc.</strong> — alojamento da aplicação web.</li>
-            <li><strong>Google</strong> — apenas se escolher "Entrar com Google": partilhamos o seu nome e email para criar a conta.</li>
             <li><strong>Stripe Payments Europe, Ltd.</strong> — processamento de pagamentos e subscrições, sem acesso da QUESTEDUCA aos dados completos do cartão.</li>
           </ul>
           <p>Podemos ainda partilhar dados quando exigido por lei ou ordem de autoridade competente.</p>
