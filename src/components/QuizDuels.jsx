@@ -305,8 +305,17 @@ const QuizDuels = ({ friends, onRefresh }) => {
     return true; // oponente pode aceitar jogando
   };
 
+  const rematch = async (duel) => {
+    if (duel) {
+      const oppName = duel.challenger_id === user.id ? (duel.opponent_name || 'Amigo') : (duel.challenger_name || 'Amigo');
+      setSelectedFriend({ friend_id: duel.challenger_id === user.id ? duel.opponent_id : duel.challenger_id, name: oppName });
+      setSubject(duel.subject);
+    }
+    setMode('create');
+  };
+
   const pendingIncoming = duels.filter(d => d.opponent_id === user.id && d.status !== 'finished' && (d.opponent_score === null || d.opponent_score === undefined));
-  const myActive = duels.filter(d => d.status !== 'finished');
+  const myActive = duels.filter(d => d.status !== 'finished' || (d.challenger_score !== null && d.opponent_score !== null));
 
   if (mode === 'play' && activeDuel) {
     return <DuelGame duel={activeDuel} onExit={() => { setMode('list'); setActiveDuel(null); fetchDuels(); onRefresh?.(); }} onFinished={() => { fetchDuels(); onRefresh?.(); }} />;
@@ -393,17 +402,27 @@ const QuizDuels = ({ friends, onRefresh }) => {
             ) : (
               myActive.map(d => {
                 const isChallenger = d.challenger_id === user.id;
-                const iPlayed = isChallenger ? d.challenger_score !== null : d.opponent_score !== null;
-                const oppPlayed = isChallenger ? d.opponent_score !== null : d.challenger_score !== null;
+                const myScore = isChallenger ? d.challenger_score : d.opponent_score;
+                const oppScore = isChallenger ? d.opponent_score : d.challenger_score;
+                const iPlayed = myScore !== null && myScore !== undefined;
+                const oppPlayed = oppScore !== null && oppScore !== undefined;
+                const iWon = d.winner_id === user.id;
+                const draw = d.status === 'finished' && !d.winner_id;
+                const oppName = isChallenger ? (d.opponent_name || 'amigo') : (d.challenger_name || 'amigo');
                 return (
                   <div key={d.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
                     <div>
                       <p className="font-semibold text-slate-800 text-sm">
-                        {isChallenger ? `Tu desafiaste ${d.opponent_name || 'um amigo'}` : `${d.challenger_name} desafiou-te`}
+                        {d.status === 'finished' && oppPlayed
+                          ? (draw ? 'Empate' : iWon ? 'Vitória' : 'Derrota') + ` contra ${oppName}`
+                          : isChallenger ? `Tu desafiaste ${oppName}` : `${oppName} desafiou-te`}
                       </p>
                       <p className="text-xs text-slate-500">
-                        {DuelSubjects.find(s => s.id === d.subject)?.name || d.subject} ·{' '}
-                        {!oppPlayed ? 'À espera do adversário jogar' : iPlayed ? 'Ambos jogaram — resultado a calcular' : 'É a tua vez!'}
+                        {DuelSubjects.find(s => s.id === d.subject)?.name || d.subject}
+                        {oppPlayed && iPlayed ? ` · Tu ${myScore} — ${oppScore} ${oppName}`
+                          : !oppPlayed && !iPlayed ? '· À espera que os dois joguem'
+                          : !iPlayed ? '· É a tua vez!'
+                          : '· À espera do adversário'}
                       </p>
                     </div>
                     {canPlay(d) ? (
@@ -414,7 +433,13 @@ const QuizDuels = ({ friends, onRefresh }) => {
                         {iPlayed ? 'Já jogaste' : isChallenger ? 'Jogar' : 'Aceitar e Jogar'}
                       </button>
                     ) : (
-                      <span className="text-xs text-[hsl(28,85%,40%)] font-bold">Concluído</span>
+                      <button
+                        onClick={() => rematch(d)}
+                        className="px-4 py-2 rounded-xl font-bold text-sm text-white bg-orange-500 hover:bg-orange-600 transition"
+                        title={`Novo duelo de ${DuelSubjects.find(s => s.id === d.subject)?.name || d.subject} contra ${oppName}`}
+                      >
+                        Revanche
+                      </button>
                     )}
                   </div>
                 );

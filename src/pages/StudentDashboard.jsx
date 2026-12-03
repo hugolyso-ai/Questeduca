@@ -18,6 +18,7 @@ import IsometricCity from '../components/IsometricCity'
 import { PortugalFriendMap } from '../components/PortugalMap'
 import SchoolRanking from '../components/SchoolRanking'
 import WeeklyCurricularMission from '../components/WeeklyCurricularMission'
+import DailyMissions from '../components/DailyMissions'
 import ProfileSettingsPanel from '../components/ProfileSettingsPanel'
 import QuizDuels from '../components/QuizDuels'
 import DailyStreak from '../components/DailyStreak'
@@ -661,6 +662,7 @@ const StudentDashboard = () => {
         )}
         {activeTab === 'quiz' && (
           <div className="space-y-6">
+            <DailyMissions refreshKey={quizRefreshKey} />
             <WeeklyCurricularMission refreshKey={quizRefreshKey} />
             <QuizView gameState={gameState} setGameState={setGameState} userId={user.id} schoolYear={studentProfile?.school_year} />
           </div>

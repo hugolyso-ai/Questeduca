@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { GraduationCap, UserPlus, BookPlus, Trash2, Users, BookOpen, FileText, Search, CalendarPlus, Eye, ClipboardList, Send } from 'lucide-react';
+import { GraduationCap, UserPlus, BookPlus, Trash2, Users, BookOpen, FileText, Search, CalendarPlus, Eye, ClipboardList, Send, Flag } from 'lucide-react';
 import AccessibilityPanel from './AccessibilityPanel';
 import TeacherTestsPanel from './tests/TeacherTestsPanel';
 import TeacherAutoQuiz from './tests/TeacherAutoQuiz';
 import TeacherProfilePanel from './TeacherProfilePanel';
+import ClassChallengesPanel from './ClassChallengesPanel';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'sonner';
@@ -287,6 +288,7 @@ const TeacherDashboardContent = () => {
           { id: 'assignments', label: 'Atribuições', icon: ClipboardList },
           { id: 'library', label: 'Biblioteca', icon: BookOpen },
           { id: 'events', label: 'Testes e Aulas', icon: CalendarPlus },
+          { id: 'challenges', label: 'Desafio de Turma', icon: Flag },
           { id: 'accessibility', label: 'Acessibilidade', icon: Eye },
           { id: 'profile', label: 'Meu Perfil', icon: GraduationCap },
         ].map(t => (
@@ -481,6 +483,10 @@ const TeacherDashboardContent = () => {
 
       {tab === 'events' && (
         <TeacherEventsForm profile={profile} />
+      )}
+
+      {tab === 'challenges' && (
+        <ClassChallengesPanel />
       )}
 
       {tab === 'accessibility' && (
