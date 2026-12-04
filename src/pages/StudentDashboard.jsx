@@ -37,6 +37,8 @@ import TeacherStudentChat from '../components/TeacherStudentChat'
 import AssignmentsPanel from '../components/AssignmentsPanel'
 import StudentTestsPanel from '../components/tests/StudentTestsPanel'
 import AdventureBook from '../components/AdventureBook'
+import AvatarShop from '../components/AvatarShop'
+import { playCorrect, playWrong, playVictory } from '../lib/soundEffects'
 
 const TABS = [
   { id: 'city', name: 'A Minha Cidade', icon: Castle },
@@ -45,6 +47,7 @@ const TABS = [
   { id: 'ranking', name: 'Classificações', icon: Trophy },
   { id: 'minigames', name: 'Mini-Jogos', icon: Gamepad2 },
   { id: 'achievements', name: 'Conquistas', icon: Award },
+  { id: 'avatar_shop', name: 'Loja de Avatar', icon: Gem },
   { id: 'library', name: 'Biblioteca', icon: LibraryBig },
   { id: 'chat', name: 'Professor', icon: MessageCircle },
   { id: 'assignments', name: 'Atribuições', icon: ClipboardList },
@@ -300,8 +303,8 @@ const QuizView = ({ gameState, setGameState, userId, schoolYear }) => {
     } else {
       setStreak(0)
     }
-    if (isCorrect) speak('Correto!')
-    else speak('Errado. A resposta certa é ' + question.options[question.correct_answer])
+    if (isCorrect) { playCorrect(); speak('Correto!') }
+    else { playWrong(); speak('Errado. A resposta certa é ' + question.options[question.correct_answer]) }
     setTimeout(() => {
       if (currentQuestion < questions.length - 1) {
         setCurrentQuestion(prev => prev + 1)
@@ -369,9 +372,9 @@ const QuizView = ({ gameState, setGameState, userId, schoolYear }) => {
         }
       } catch (error) { /* ignore */ }
     }
-    if (perfect) toast.success(`PERFEITO! ${correctCount}/${questions.length}! +${coinsEarned} Qu€sts, +${xpEarned} XP`, { icon: '🌟' })
+    if (perfect) { playVictory(); toast.success(`PERFEITO! ${correctCount}/${questions.length}! +${coinsEarned} Qu€sts, +${xpEarned} XP`, { icon: '🌟' }) }
     else if (timedOut) toast(`Tempo esgotado! ${correctCount}/${questions.length} corretas. +${coinsEarned} Qu€sts`, { icon: '⏰' })
-    else toast.success(`Quiz completo! ${correctCount}/${questions.length} corretas. +${coinsEarned} Qu€sts!${teacherTestToday && teacherBonus > 1 ? ' 📝 Teste do professor: ganhos extra!' : ''}`)
+    else { if (correctCount >= questions.length / 2) playVictory(); toast.success(`Quiz completo! ${correctCount}/${questions.length} corretas. +${coinsEarned} Qu€sts!${teacherTestToday && teacherBonus > 1 ? ' 📝 Teste do professor: ganhos extra!' : ''}`) }
   }
 
   if (quizComplete) {
@@ -689,6 +692,9 @@ const StudentDashboard = () => {
             <AdventureBook gameState={gameState} userId={user.id} />
             <AchievementsSystem gameState={gameState} userId={user.id} />
           </div>
+        )}
+        {activeTab === 'avatar_shop' && (
+          <AvatarShop gameState={gameState} onRefresh={fetchGameData} />
         )}
         {activeTab === 'library' && (
           <LibraryPanel />

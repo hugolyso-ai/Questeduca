@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CalendarCheck, Zap, CheckCircle, Flame } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+import { playReward, playClick } from '../lib/soundEffects';
 
 const dayKey = (d) => {
   const date = d instanceof Date ? d : new Date(d);
@@ -131,6 +132,7 @@ const DailyMissions = ({ refreshKey }) => {
   const claimMission = async (m) => {
     if (!user || claimed[m.key] || !complete(m)) return;
     try {
+      playReward();
       await supabase.from('game_states').select('coins, diamonds').eq('user_id', user.id).single()
         .then(async ({ data: gs }) => {
           if (gs) {
@@ -167,6 +169,7 @@ const DailyMissions = ({ refreshKey }) => {
   const claimWeekBonus = async () => {
     if (!user || weekBonusClaimed || weekBonusDays < WEEK_TARGET) return;
     try {
+      playReward();
       const { data: gs } = await supabase.from('game_states').select('coins, diamonds').eq('user_id', user.id).single();
       if (gs) {
         await supabase.from('game_states').update({
@@ -257,7 +260,7 @@ const DailyMissions = ({ refreshKey }) => {
             </span>
           ) : weekBonusDays >= WEEK_TARGET ? (
             <button
-              onClick={claimWeekBonus}
+              onClick={() => { playClick(); claimWeekBonus() }}
               className="px-4 py-2 bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-bold rounded-xl text-sm hover:opacity-90 transition"
             >
               Resgatar bónus!
