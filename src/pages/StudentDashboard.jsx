@@ -19,6 +19,7 @@ import { PortugalFriendMap } from '../components/PortugalMap'
 import SchoolRanking from '../components/SchoolRanking'
 import WeeklyCurricularMission from '../components/WeeklyCurricularMission'
 import DailyMissions from '../components/DailyMissions'
+import ClassChallengeWidget from '../components/ClassChallengeWidget'
 import ProfileSettingsPanel from '../components/ProfileSettingsPanel'
 import QuizDuels from '../components/QuizDuels'
 import DailyStreak from '../components/DailyStreak'
@@ -35,6 +36,7 @@ import FriendChat from '../components/FriendChat'
 import TeacherStudentChat from '../components/TeacherStudentChat'
 import AssignmentsPanel from '../components/AssignmentsPanel'
 import StudentTestsPanel from '../components/tests/StudentTestsPanel'
+import AdventureBook from '../components/AdventureBook'
 
 const TABS = [
   { id: 'city', name: 'A Minha Cidade', icon: Castle },
@@ -663,6 +665,7 @@ const StudentDashboard = () => {
         {activeTab === 'quiz' && (
           <div className="space-y-6">
             <DailyMissions refreshKey={quizRefreshKey} />
+            <ClassChallengeWidget />
             <WeeklyCurricularMission refreshKey={quizRefreshKey} />
             <QuizView gameState={gameState} setGameState={setGameState} userId={user.id} schoolYear={studentProfile?.school_year} />
           </div>
@@ -682,7 +685,10 @@ const StudentDashboard = () => {
           <MiniGamesHub childId={user.id} childName={profile?.name} onClose={() => setActiveTab('city')} />
         )}
         {activeTab === 'achievements' && (
-          <AchievementsSystem gameState={gameState} userId={user.id} />
+          <div className="space-y-6">
+            <AdventureBook gameState={gameState} userId={user.id} />
+            <AchievementsSystem gameState={gameState} userId={user.id} />
+          </div>
         )}
         {activeTab === 'library' && (
           <LibraryPanel />

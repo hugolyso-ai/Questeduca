@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import {
-  SEASONAL_SKINS, URBAN_TIPS, worldSize, ASSETS,
+  SEASONAL_SKINS, URBAN_TIPS, worldSize, ASSETS, getSeasonalSkin,
   BUILDING_COSTS, ROAD_COST, getBuildingCost, canAfford,
 } from './city/cityConfig';
 import CityGrid from './city/CityGrid';
@@ -108,7 +108,7 @@ const IsometricCity = ({ gameState, onRefresh }) => {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [didDrag, setDidDrag] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [currentSkin, setCurrentSkin] = useState(() => localStorage.getItem('questeduca_city_skin') || 'normal');
+  const [currentSkin, setCurrentSkin] = useState(() => localStorage.getItem('questeduca_city_skin') || getSeasonalSkin().id);
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('questeduca_ambient_sound') === 'true');
   const [showLibrary, setShowLibrary] = useState(false);
   const [showShop, setShowShop] = useState(false);

@@ -314,7 +314,6 @@ const QuizDuels = ({ friends, onRefresh }) => {
     setMode('create');
   };
 
-  const pendingIncoming = duels.filter(d => d.opponent_id === user.id && d.status !== 'finished' && (d.opponent_score === null || d.opponent_score === undefined));
   const myActive = duels.filter(d => d.status !== 'finished' || (d.challenger_score !== null && d.opponent_score !== null));
 
   if (mode === 'play' && activeDuel) {

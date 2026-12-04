@@ -130,4 +130,28 @@ export const SEASONAL_SKINS = {
     buildingFilter: 'saturate(1.2) brightness(1.05)',
     ambientColor: 'rgba(255, 200, 100, 0.08)', snowfall: false,
   },
+  autumn: {
+    id: 'autumn', name: 'Outono', icon: '🍂',
+    description: 'Tons quentes e folhas caídas',
+    terrainFilter: 'sepia(0.35) saturate(1.3) brightness(0.98)',
+    buildingFilter: 'sepia(0.2) saturate(1.15)',
+    ambientColor: 'rgba(200, 120, 40, 0.10)', snowfall: false,
+  },
+  spring: {
+    id: 'spring', name: 'Primavera', icon: '🌸',
+    description: 'Flores e cores renovadas',
+    terrainFilter: 'saturate(1.25) brightness(1.05) hue-rotate(8deg)',
+    buildingFilter: 'saturate(1.1) brightness(1.04)',
+    ambientColor: 'rgba(255, 170, 200, 0.08)', snowfall: false,
+  },
+};
+
+// Tema sazonal automático por mês (dezembro → Natal, jun/ jul/ ago → Verão, etc.)
+export const getSeasonalSkin = () => {
+  const month = new Date().getMonth() + 1; // 1–12
+  const id = month === 12 || month === 1 ? 'christmas'
+    : month >= 6 && month <= 8 ? 'summer'
+    : month >= 9 && month <= 11 ? 'autumn'
+    : 'spring';
+  return SEASONAL_SKINS[id];
 };
