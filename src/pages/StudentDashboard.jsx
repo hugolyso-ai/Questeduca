@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import {
   Castle, Coins, Gem, Trophy, LogOut, BookOpen, Home, Users, Gamepad2,
   Calendar, Award, Zap, Brain, ChevronRight, Star, TrendingUp, Settings,
-  Plus, Check, X, Timer, Flame, Shield, Sword, Wrench, LibraryBig, MessageCircle, ClipboardList, FileText
+  Plus, Check, X, Timer, Flame, Shield, Sword, Wrench, LibraryBig, MessageCircle, ClipboardList, FileText, Crown
 } from 'lucide-react'
 import { QuestionMathAid } from '../components/MathVisual'
 import ReadAloudButton from '../components/ReadAloudButton'
@@ -637,6 +637,9 @@ const StudentDashboard = () => {
                 </>
               )}
               <OnlineStatusIndicator />
+              <button onClick={() => navigate('/student/premium')} className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-full font-bold text-xs hover:opacity-90 transition" title="QUESTEDUCA Premium">
+                <Crown size={14} /> Premium
+              </button>
               <button onClick={() => setShowSettings(true)} className="p-2 hover:bg-slate-100 rounded-xl transition" title="Definições"><Settings size={20} /></button>
               <button onClick={logout} className="p-2 hover:bg-red-50 text-red-500 rounded-xl transition"><LogOut size={20} /></button>
             </div>

@@ -17,6 +17,7 @@ import ChildWeaknesses from '../components/ChildWeaknesses'
 import FamilyPlayPanel from '../components/FamilyPlayPanel'
 import AccessibilityPanel from '../components/AccessibilityPanel'
 import { OnlineStatusIndicator } from '../components/OfflineComponents'
+import PremiumRequestsPanel from '../components/PremiumRequestsPanel'
 import { Pencil } from 'lucide-react'
 
 const ParentDashboard = () => {
@@ -222,6 +223,11 @@ const ParentDashboard = () => {
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 py-6">
+        {/* Pedidos de Premium dos filhos */}
+        <div className="mb-6">
+          <PremiumRequestsPanel />
+        </div>
+
         {/* Subscription banner */}
         {!subscription && (
           <div className="bg-gradient-to-r from-amber-400 to-orange-500 rounded-2xl p-6 text-white mb-6 flex items-center justify-between">

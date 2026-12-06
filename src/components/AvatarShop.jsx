@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { playPurchase, playReward } from '../lib/soundEffects';
 import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 
 // Catálogo de personalizações. `free: true` não custa nada; custos em Qu€sts (coins) e diamantes (diamonds).
 // `premiumOnly: true` só aparece para subscritores Premium (student_profiles.is_premium).
@@ -54,6 +55,7 @@ const premiumCount = () =>
 
 const AvatarShop = ({ gameState, onRefresh }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [category, setCategory] = useState('colors');
   const [owned, setOwned] = useState(new Set());
   const [equipped, setEquipped] = useState({});
@@ -245,9 +247,12 @@ const AvatarShop = ({ gameState, onRefresh }) => {
         <div className="bg-white px-5 pb-5">
           <div className="bg-gradient-to-r from-amber-50 to-yellow-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center gap-3">
             <ShoppingBag className="text-amber-500 shrink-0" size={22} />
-            <p className="text-xs text-slate-600">
-              Subscreve o plano Premium para desbloqueares <strong>coroa real, dragão, arco-íris</strong> e mais itens exclusivos — para além de todas as vantagens que já conheces.
+            <p className="text-xs text-slate-600 flex-1">
+              Itens exclusivos como <strong>coroa real, dragão e arco-íris</strong> ficam grátis com o Premium — o pedido de subscrição é feito ao teu responsável.
             </p>
+            <button onClick={() => navigate('/student/premium')} className="px-4 py-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold rounded-xl text-xs hover:opacity-90 transition shrink-0">
+              Saber mais
+            </button>
           </div>
         </div>
       )}
