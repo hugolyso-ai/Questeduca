@@ -17,13 +17,27 @@ const PremiumRequestsPanel = () => {
     try {
       const { data, error } = await supabase
         .from('premium_requests')
-        .select('*, student:student_profiles!premium_requests_student_id_fkey(nickname)')
+        .select('*')
         .eq('parent_id', user.id)
         .order('created_at', { ascending: false })
         .limit(10);
       if (error) throw error;
-      setRequests(data || []);
-    } catch { /* ignora */ }
+
+      // Nomes dos filhos: numa consulta separada, pela ligação correta ao perfil do aluno
+      const studentIds = [...new Set((data || []).map(r => r.student_id))];
+      const nicknames = {};
+      if (studentIds.length > 0) {
+        const { data: students } = await supabase
+          .from('student_profiles')
+          .select('user_id, nickname')
+          .in('user_id', studentIds);
+        (students || []).forEach(s => { nicknames[s.user_id] = s.nickname; });
+      }
+      setRequests((data || []).map(r => ({ ...r, student_nickname: nicknames[r.student_id] || null })));
+    } catch (e) {
+      console.error('premium_requests load failed:', e);
+      setRequests([]);
+    }
     finally { setLoading(false); }
   }, [user]);
 
@@ -75,7 +89,7 @@ const PremiumRequestsPanel = () => {
         {pending.map(req => (
           <div key={req.id} className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <p className="font-bold text-slate-800 text-sm">{req.student?.nickname || 'O teu filho'} quer o Premium {req.plan === 'annual' ? 'Anual' : 'Mensal'}</p>
+              <p className="font-bold text-slate-800 text-sm">{req.student_nickname || 'O teu filho'} quer o Premium {req.plan === 'annual' ? 'Anual' : 'Mensal'}</p>
               {req.message && <p className="text-xs text-slate-500 italic mt-0.5">"{req.message}"</p>}
               <p className="text-xs text-slate-400 mt-1 flex items-center gap-1"><Clock size={11} /> {new Date(req.created_at).toLocaleDateString('pt-PT')}</p>
             </div>
@@ -99,7 +113,7 @@ const PremiumRequestsPanel = () => {
         {accepted.map(req => (
           <div key={req.id} className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <p className="font-bold text-slate-800 text-sm">Pedido de {req.student?.nickname || 'filho'} aceite — Premium {req.plan === 'annual' ? 'Anual' : 'Mensal'}</p>
+              <p className="font-bold text-slate-800 text-sm">Pedido de {req.student_nickname || 'filho'} aceite — Premium {req.plan === 'annual' ? 'Anual' : 'Mensal'}</p>
               <p className="text-xs text-slate-500">Falta concluir o pagamento para ativar.</p>
             </div>
             <button
@@ -115,7 +129,7 @@ const PremiumRequestsPanel = () => {
 
         {history.map(req => (
           <div key={req.id} className="bg-slate-50 rounded-2xl p-3 flex items-center justify-between text-sm">
-            <span className="text-slate-600">{req.student?.nickname || 'Filho'} · Premium {req.plan === 'annual' ? 'Anual' : 'Mensal'}</span>
+            <span className="text-slate-600">{req.student_nickname || 'Filho'} · Premium {req.plan === 'annual' ? 'Anual' : 'Mensal'}</span>
             <span className={`font-bold text-xs ${req.status === 'purchased' ? 'text-emerald-600' : req.status === 'accepted' ? 'text-amber-600' : 'text-slate-400'}`}>
               {req.status === 'purchased' ? 'Ativado' : req.status === 'accepted' ? 'Aceite' : req.status === 'declined' ? 'Recusado' : 'Cancelado'}
             </span>
